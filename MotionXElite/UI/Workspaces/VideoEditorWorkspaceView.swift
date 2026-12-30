@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 /// Workspace 2: Video Editor — Full multi-track editing studio supporting Simple & Pro modes,
 /// Split, Trim, Ripple, Reverse, Freeze Frame, Speed & Speed Ramping + Optical Flow,
@@ -9,6 +10,7 @@ public struct VideoEditorWorkspaceView: View {
     @Binding public var showingMediaImporter: Bool
 
     @State private var selectedTransition: TransitionType = .crossDissolve
+    @State private var selectedPhotoItems: [PhotosPickerItem] = []
 
     public init(showingMediaImporter: Binding<Bool>) {
         self._showingMediaImporter = showingMediaImporter
@@ -24,7 +26,32 @@ public struct VideoEditorWorkspaceView: View {
                 // Primary Editing Toolstrip
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        StudioActionChip(title: localization.localized("action.importMedia"), systemImage: "plus.circle.fill") {
+                        PhotosPicker(
+                            selection: $selectedPhotoItems,
+                            maxSelectionCount: 10,
+                            matching: .any(of: [.videos, .images]),
+                            photoLibrary: .shared()
+                        ) {
+                            VStack(spacing: 4) {
+                                Image(systemName: "photo.on.rectangle.angled")
+                                    .font(.system(size: 16, weight: .semibold))
+                                Text(localization.localized("action.importFromPhotos"))
+                                    .font(.system(size: 11, weight: .bold))
+                                    .lineLimit(1)
+                            }
+                            .foregroundColor(StudioTheme.obsidian)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(StudioTheme.goldGradient)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                        .onChange(of: selectedPhotoItems) { _, newItems in
+                            guard !newItems.isEmpty else { return }
+                            coordinator.importPhotosItems(newItems)
+                            selectedPhotoItems = []
+                        }
+
+                        StudioActionChip(title: localization.localized("action.importFromFiles"), systemImage: "folder.badge.plus") {
                             showingMediaImporter = true
                         }
                         StudioActionChip(title: localization.localized("action.addArabicTitle"), systemImage: "textformat.alt") {

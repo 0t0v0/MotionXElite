@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 /// Workspace 1: Home Studio — Cinema onboarding, quick aspect templates, Arabic title starter,
 /// unsaved session crash recovery, and recent project launcher.
@@ -7,6 +8,7 @@ public struct HomeStudioView: View {
     @EnvironmentObject private var localization: LocalizationManager
     @State private var newProjectTitle: String = ""
     @State private var selectedAspect: AspectRatioPreset = .landscape16x9
+    @State private var homePhotoItems: [PhotosPickerItem] = []
 
     public init() {}
 
@@ -21,6 +23,32 @@ public struct HomeStudioView: View {
                     Text(localization.localized("home.tagline"))
                         .font(.subheadline)
                         .foregroundColor(StudioTheme.textSecondary)
+
+                    // Direct 1-Tap Video/Photo Import from iPhone Photos Library
+                    PhotosPicker(
+                        selection: $homePhotoItems,
+                        maxSelectionCount: 10,
+                        matching: .any(of: [.videos, .images]),
+                        photoLibrary: .shared()
+                    ) {
+                        HStack {
+                            Image(systemName: "video.badge.plus")
+                                .font(.system(size: 18, weight: .bold))
+                            Text("\(localization.localized("action.importMedia")) — \(localization.localized("action.importFromPhotos"))")
+                                .font(.subheadline.weight(.bold))
+                        }
+                        .foregroundColor(StudioTheme.obsidian)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(StudioTheme.goldGradient)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .onChange(of: homePhotoItems) { _, newItems in
+                        guard !newItems.isEmpty else { return }
+                        coordinator.importPhotosItems(newItems)
+                        homePhotoItems = []
+                    }
+                    .padding(.top, 4)
 
                     HStack(spacing: 10) {
                         TextField(localization.localized("home.newProject"), text: $newProjectTitle)
@@ -51,7 +79,7 @@ public struct HomeStudioView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                         }
                     }
-                    .padding(.top, 6)
+                    .padding(.top, 4)
                 }
                 .studioCard()
 

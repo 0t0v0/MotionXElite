@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotosUI
 
 public enum StudioWorkspace: String, CaseIterable, Identifiable, Sendable {
     case home
@@ -50,6 +51,7 @@ public final class AppCoordinator: ObservableObject {
     @Published public var project: StudioProject
     @Published public var selectedClipID: UUID?
     @Published public var multiSelectedClipIDs: Set<UUID> = []
+    @Published public var isImportingMedia: Bool = false
     @Published public var toastMessage: String?
 
     public let projectManager: ProjectManager
@@ -172,22 +174,83 @@ public final class AppCoordinator: ObservableObject {
         }
     }
 
-    public func importMediaURL(_ url: URL) {
+    public func importPhotosItems(_ items: [PhotosPickerItem]) {
+        guard !items.isEmpty else { return }
+        isImportingMedia = true
         Task {
+            defer { isImportingMedia = false }
+            var addedCount = 0
+            for item in items {
+                do {
+                    let asset = try await mediaImporter.importPhotosItem(item)
+                    appendImportedAsset(asset)
+                    addedCount += 1
+                } catch {
+                    showToast(error.localizedDescription)
+                }
+            }
+            if addedCount > 0 {
+                if activeWorkspace == .home {
+                    activeWorkspace = .editor
+                }
+                showToast(LocalizationManager.shared.localized("status.mediaAdded"))
+            }
+        }
+    }
+
+    public func importMediaURL(_ url: URL) {
+        // Stage security-scoped URL synchronously before async Task begins
+        let stagedURL: URL
+        let shouldDeleteStaged: Bool
+        if let staged = try? MediaImportManager.stageSecurityScopedFile(from: url) {
+            stagedURL = staged
+            shouldDeleteStaged = true
+        } else {
+            stagedURL = url
+            shouldDeleteStaged = false
+        }
+
+        isImportingMedia = true
+        Task {
+            defer { isImportingMedia = false }
             do {
-                let asset = try await mediaImporter.importFile(from: url)
-                let trackType: TrackType = asset.kind == .audio ? .audio : .video
-                commitEdit(actionName: "Import Media") { proj in
-                    proj.mediaLibrary.append(asset)
-                    let clip = TimelineEngine.appendAsset(asset, toTrackType: trackType, in: &proj.timeline)
-                    self.selectedClipID = clip.id
+                let asset = try await mediaImporter.importFile(from: stagedURL, deleteSourceAfterCopy: shouldDeleteStaged)
+                appendImportedAsset(asset)
+                if activeWorkspace == .home {
+                    activeWorkspace = .editor
                 }
-                if asset.hasAudio {
-                    let mediaURL = projectManager.mediaURL(for: asset, preferProxy: false)
-                    _ = try? await audioEngine.extractWaveform(from: mediaURL)
-                }
+                showToast(LocalizationManager.shared.localized("status.mediaAdded"))
             } catch {
                 showToast(error.localizedDescription)
+            }
+        }
+    }
+
+    private func appendImportedAsset(_ asset: MediaAsset) {
+        let trackType: TrackType = asset.kind == .audio ? .audio : .video
+        var addedClipStart = 0.0
+        commitEdit(actionName: "Import Media") { proj in
+            proj.mediaLibrary.append(asset)
+            let clip = TimelineEngine.appendAsset(asset, toTrackType: trackType, in: &proj.timeline)
+            self.selectedClipID = clip.id
+            addedClipStart = clip.timelineStart
+        }
+        previewEngine.seek(to: addedClipStart)
+
+        let mediaURL = projectManager.mediaURL(for: asset, preferProxy: false)
+        if asset.hasAudio {
+            Task {
+                _ = try? await audioEngine.extractWaveform(from: mediaURL)
+            }
+        }
+        // Generate 720p editing proxy in background for 4K videos without blocking UI
+        if asset.kind == .video && max(asset.naturalWidth, asset.naturalHeight) >= 2160 {
+            Task {
+                if let proxyPath = try? await mediaImporter.generateProxy(for: mediaURL, assetID: asset.id) {
+                    if let idx = self.project.mediaLibrary.firstIndex(where: { $0.id == asset.id }) {
+                        self.project.mediaLibrary[idx].proxyRelativePath = proxyPath
+                    }
+                }
             }
         }
     }

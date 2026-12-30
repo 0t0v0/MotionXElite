@@ -41,7 +41,20 @@ public struct MainStudioShellView: View {
                 workspaceDock
             }
 
-            if let toast = coordinator.toastMessage {
+            if coordinator.isImportingMedia {
+                HStack(spacing: 8) {
+                    ProgressView().tint(StudioTheme.obsidian)
+                    Text(localization.localized("status.importingMedia"))
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(StudioTheme.obsidian)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 9)
+                .background(StudioTheme.goldBright)
+                .clipShape(Capsule())
+                .shadow(radius: 8)
+                .padding(.top, 56)
+            } else if let toast = coordinator.toastMessage {
                 Text(toast)
                     .font(.caption.weight(.semibold))
                     .foregroundColor(StudioTheme.obsidian)
@@ -60,10 +73,13 @@ public struct MainStudioShellView: View {
             allowedContentTypes: [.movie, .video, .mpeg4Movie, .quickTimeMovie, .image, .audio],
             allowsMultipleSelection: true
         ) { result in
-            if case .success(let urls) = result {
+            switch result {
+            case .success(let urls):
                 for url in urls {
                     coordinator.importMediaURL(url)
                 }
+            case .failure(let error):
+                coordinator.showToast(error.localizedDescription)
             }
         }
     }

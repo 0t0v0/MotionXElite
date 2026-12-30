@@ -23,6 +23,10 @@
 
 /* Common Actions */
 "action.importMedia" = "Import Media";
+"action.importFromPhotos" = "Photos / Videos";
+"action.importFromFiles" = "From Files";
+"status.importingMedia" = "Importing video/photo...";
+"status.mediaAdded" = "Media added to timeline";
 "action.addText" = "Add Title";
 "action.addArabicTitle" = "Add Arabic Title";
 "action.undo" = "Undo";

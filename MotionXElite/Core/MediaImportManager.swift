@@ -3,6 +3,8 @@ import AVFoundation
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
+import SwiftUI
+import PhotosUI
 
 public enum MediaImportError: LocalizedError {
     case unreadableAsset
@@ -11,15 +13,54 @@ public enum MediaImportError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .unreadableAsset: return "Unable to inspect or copy selected media asset."
+        case .unreadableAsset: return "Unable to read or copy the selected video/photo."
         case .unsupportedFormat: return "Unsupported media file format."
         case .proxyGenerationFailed: return "Failed to generate editing proxy for 4K media."
         }
     }
 }
 
-/// Imports videos, images, and audio into managed project storage, extracts HDR/Apple Log metadata,
-/// and generates lightweight H.264/HEVC proxy media asynchronously for smooth 4K/HDR timeline playback.
+/// Safe `Transferable` wrapper for `PhotosPickerItem` that immediately copies the picked video
+/// or photo out of Apple's ephemeral sandbox URL inside `receivingHandler` before iOS deletes it.
+public struct PickedMediaFile: Transferable, Sendable {
+    public let url: URL
+
+    public static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(importedContentType: .movie) { received in
+            try Self.copyReceivedFile(received.file, fallbackExt: "mov")
+        }
+        FileRepresentation(importedContentType: .mpeg4Movie) { received in
+            try Self.copyReceivedFile(received.file, fallbackExt: "mp4")
+        }
+        FileRepresentation(importedContentType: .quickTimeMovie) { received in
+            try Self.copyReceivedFile(received.file, fallbackExt: "mov")
+        }
+        FileRepresentation(importedContentType: .video) { received in
+            try Self.copyReceivedFile(received.file, fallbackExt: "mp4")
+        }
+        FileRepresentation(importedContentType: .image) { received in
+            try Self.copyReceivedFile(received.file, fallbackExt: "jpg")
+        }
+        FileRepresentation(importedContentType: .audio) { received in
+            try Self.copyReceivedFile(received.file, fallbackExt: "m4a")
+        }
+    }
+
+    private static func copyReceivedFile(_ source: URL, fallbackExt: String) throws -> PickedMediaFile {
+        let ext = source.pathExtension.isEmpty ? fallbackExt : source.pathExtension.lowercased()
+        let staged = FileManager.default.temporaryDirectory
+            .appendingPathComponent("mxe_pick_\(UUID().uuidString).\(ext)")
+        if FileManager.default.fileExists(atPath: staged.path) {
+            try? FileManager.default.removeItem(at: staged)
+        }
+        try FileManager.default.copyItem(at: source, to: staged)
+        return PickedMediaFile(url: staged)
+    }
+}
+
+/// Imports videos, images, and audio from both iPhone Photos Library (`PhotosUI`) and Files app
+/// into managed project storage, extracts HDR/Apple Log metadata, and generates 720p proxies
+/// asynchronously in the background without blocking timeline editing.
 @MainActor
 public final class MediaImportManager: ObservableObject {
     @Published public private(set) var isImporting: Bool = false
@@ -32,23 +73,99 @@ public final class MediaImportManager: ObservableObject {
         self.projectManager = projectManager
     }
 
-    public func importFile(from sourceURL: URL, generateProxyIf4K: Bool = true) async throws -> MediaAsset {
+    /// Synchronously copies a security-scoped URL from `.fileImporter` to a local temporary file
+    /// before iOS revokes security-scoped access.
+    public nonisolated static func stageSecurityScopedFile(from sourceURL: URL) throws -> URL {
+        let accessed = sourceURL.startAccessingSecurityScopedResource()
+        defer { if accessed { sourceURL.stopAccessingSecurityScopedResource() } }
+
+        let ext = sourceURL.pathExtension.isEmpty ? "mov" : sourceURL.pathExtension.lowercased()
+        let stagedURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("mxe_file_\(UUID().uuidString).\(ext)")
+        if FileManager.default.fileExists(atPath: stagedURL.path) {
+            try? FileManager.default.removeItem(at: stagedURL)
+        }
+
+        var coordinatorError: NSError?
+        var copyError: Error?
+        let coordinator = NSFileCoordinator()
+        coordinator.coordinate(readingItemAt: sourceURL, options: [], error: &coordinatorError) { coordinatedURL in
+            do {
+                try FileManager.default.copyItem(at: coordinatedURL, to: stagedURL)
+            } catch {
+                copyError = error
+            }
+        }
+        if let err = copyError ?? coordinatorError {
+            // Direct fallback copy if file coordinator is not needed (e.g., already local temp file)
+            if !FileManager.default.fileExists(atPath: stagedURL.path) {
+                try FileManager.default.copyItem(at: sourceURL, to: stagedURL)
+            } else {
+                throw err
+            }
+        }
+        return stagedURL
+    }
+
+    /// Loads a `PhotosPickerItem` directly to disk via `PickedMediaFile` and imports it cleanly.
+    public func importPhotosItem(_ item: PhotosPickerItem) async throws -> MediaAsset {
         isImporting = true
-        defer { isImporting = false }
+        activeStatusMessage = LocalizationManager.shared.localized("status.importingMedia")
+        defer {
+            isImporting = false
+            activeStatusMessage = ""
+        }
+
+        if let picked = try await item.loadTransferable(type: PickedMediaFile.self) {
+            defer { try? FileManager.default.removeItem(at: picked.url) }
+            return try await importFile(from: picked.url, deleteSourceAfterCopy: false)
+        }
+
+        // Fallback for Photos items that expose raw Data (e.g., certain HEIC/PNG photos)
+        if let imageData = try await item.loadTransferable(type: Data.self) {
+            let tempImg = FileManager.default.temporaryDirectory
+                .appendingPathComponent("mxe_photo_\(UUID().uuidString).jpg")
+            try imageData.write(to: tempImg, options: [.atomic])
+            defer { try? FileManager.default.removeItem(at: tempImg) }
+            return try await importFile(from: tempImg, deleteSourceAfterCopy: false)
+        }
+
+        throw MediaImportError.unreadableAsset
+    }
+
+    public func importFile(from sourceURL: URL, deleteSourceAfterCopy: Bool = false) async throws -> MediaAsset {
+        isImporting = true
+        activeStatusMessage = LocalizationManager.shared.localized("status.importingMedia")
+        defer {
+            isImporting = false
+            activeStatusMessage = ""
+            if deleteSourceAfterCopy {
+                try? FileManager.default.removeItem(at: sourceURL)
+            }
+        }
 
         let accessed = sourceURL.startAccessingSecurityScopedResource()
         defer { if accessed { sourceURL.stopAccessingSecurityScopedResource() } }
 
-        let fileExt = sourceURL.pathExtension.lowercased()
+        try FileManager.default.createDirectory(at: projectManager.mediaDirectory, withIntermediateDirectories: true)
+
+        let rawExt = sourceURL.pathExtension.lowercased()
+        let fileExt = rawExt.isEmpty ? "mov" : rawExt
         let assetID = UUID()
-        let storedFileName = "\(assetID.uuidString).\(fileExt.isEmpty ? "mov" : fileExt)"
+        let storedFileName = "\(assetID.uuidString).\(fileExt)"
         let destinationURL = projectManager.mediaDirectory.appendingPathComponent(storedFileName)
+        if FileManager.default.fileExists(atPath: destinationURL.path) {
+            try? FileManager.default.removeItem(at: destinationURL)
+        }
         try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
 
         let relativePath = "Media/\(storedFileName)"
-        let displayName = sourceURL.deletingPathExtension().lastPathComponent
+        let rawName = sourceURL.deletingPathExtension().lastPathComponent
+        let displayName = rawName.hasPrefix("mxe_pick_") || rawName.hasPrefix("mxe_file_")
+            ? "Clip \(String(assetID.uuidString.prefix(4)))"
+            : rawName
 
-        if ["png", "jpg", "jpeg", "heic", "webp", "tiff"].contains(fileExt) {
+        if ["png", "jpg", "jpeg", "heic", "heif", "webp", "tiff", "gif"].contains(fileExt) {
             let dimensions = extractImageDimensions(at: destinationURL)
             return MediaAsset(
                 id: assetID,
@@ -65,7 +182,7 @@ public final class MediaImportManager: ObservableObject {
             )
         }
 
-        if ["mp3", "m4a", "wav", "aac", "aiff", "flac"].contains(fileExt) {
+        if ["mp3", "m4a", "wav", "aac", "aiff", "flac", "caf"].contains(fileExt) {
             let avAsset = AVURLAsset(url: destinationURL)
             let duration = try await avAsset.load(.duration).seconds
             return MediaAsset(
@@ -100,18 +217,12 @@ public final class MediaImportManager: ObservableObject {
         let formatDescriptions = try await primaryVideo.load(.formatDescriptions)
         let (isHDR, isAppleLog) = inspectColorCharacteristics(formatDescriptions: formatDescriptions, avAsset: avAsset)
 
-        var proxyRelPath: String? = nil
-        if generateProxyIf4K && max(width, height) >= 2160 {
-            activeStatusMessage = "Generating 720p editing proxy..."
-            proxyRelPath = try? await generateProxy(for: destinationURL, assetID: assetID)
-        }
-
         return MediaAsset(
             id: assetID,
             displayName: displayName,
             kind: .video,
             relativePath: relativePath,
-            proxyRelativePath: proxyRelPath,
+            proxyRelativePath: nil,
             duration: max(0.1, duration.isFinite ? duration : 1.0),
             naturalWidth: width,
             naturalHeight: height,
@@ -122,7 +233,7 @@ public final class MediaImportManager: ObservableObject {
         )
     }
 
-    /// Creates a lightweight 720p hardware-encoded proxy for smooth multi-layer 4K scrubbing.
+    /// Creates a lightweight 720p hardware-encoded proxy asynchronously in the background.
     public func generateProxy(for sourceURL: URL, assetID: UUID) async throws -> String {
         let avAsset = AVURLAsset(url: sourceURL)
         guard let session = AVAssetExportSession(asset: avAsset, presetName: AVAssetExportPreset1280x720) else {
@@ -179,7 +290,6 @@ public final class MediaImportManager: ObservableObject {
                 }
             }
         }
-        // Check QuickTime metadata hint for Apple Log capture
         if avAsset.url.lastPathComponent.localizedCaseInsensitiveContains("log") {
             isAppleLog = true
         }

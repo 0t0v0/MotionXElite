@@ -205,7 +205,7 @@ public final class VideoCompositorEngine: @unchecked Sendable {
 
         let url = mediaURLResolver(asset, project.timeline.useProxyMedia)
         if asset.kind == .image || asset.kind == .graphic {
-            return CIImage(contentsOf: url)
+            return CIImage(contentsOf: url, options: [.applyOrientationProperty: true])
         }
 
         let sourceOffset = TimelineEngine.mapTimelineOffsetToSourceOffset(clip: clip, localTimelineOffset: localTime)

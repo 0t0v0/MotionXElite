@@ -23,6 +23,10 @@
 
 /* الإجراءات العامة */
 "action.importMedia" = "استيراد وسائط";
+"action.importFromPhotos" = "من الألبوم";
+"action.importFromFiles" = "من الملفات";
+"status.importingMedia" = "جاري استيراد الفيديو...";
+"status.mediaAdded" = "تمت إضافة الفيديو إلى الخط الزمني";
 "action.addText" = "إضافة نص";
 "action.addArabicTitle" = "إضافة عنوان عربي";
 "action.undo" = "تراجع";
