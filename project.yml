@@ -1,0 +1,61 @@
+name: MotionXElite
+options:
+  bundleIdPrefix: com.motionxelite
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+  developmentLanguage: en
+  knownRegions:
+    - en
+    - ar
+    - Base
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: "NO"
+    ENABLE_BITCODE: "NO"
+    MTL_ENABLE_DEBUG_INFO: "INCLUDE_SOURCE"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  MotionXElite:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: MotionXElite
+        excludes:
+          - "**/*.plist"
+          - "**/*.entitlements"
+    resources:
+      - path: MotionXElite/Resources/Assets.xcassets
+      - path: MotionXElite/Localization/en.lproj/Localizable.strings
+      - path: MotionXElite/Localization/ar.lproj/Localizable.strings
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.motionxelite.studio
+        PRODUCT_NAME: MotionXElite
+        INFOPLIST_FILE: MotionXElite/Info.plist
+        CODE_SIGN_ENTITLEMENTS: MotionXElite/MotionXElite.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: MotionXElite/Rendering/MotionXElite-Bridging-Header.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+
+  MotionXEliteTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: MotionXEliteTests
+    dependencies:
+      - target: MotionXElite
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.motionxelite.studio.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/MotionXElite.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MotionXElite"
+        BUNDLE_LOADER: "$(TEST_HOST)"

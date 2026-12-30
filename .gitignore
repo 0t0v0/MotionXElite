@@ -1,0 +1,9 @@
+# Xcode / Swift
+build/
+DerivedData/
+*.xcarchive
+*.ipa
+*.xcuserstate
+xcuserdata/
+.DS_Store
+.verify_tmp/

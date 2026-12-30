@@ -1,0 +1,322 @@
+/* MOTION X ELITE — الترجمة العربية الكاملة */
+
+/* التطبيق والتنقل */
+"app.title" = "MOTION X ELITE";
+"app.subtitle" = "استوديو المونتاج والمؤثرات البصرية الاحترافي";
+"mode.simple" = "بسيط";
+"mode.pro" = "احترافي";
+"lang.selector" = "اللغة";
+"lang.arabic" = "العربية";
+"lang.english" = "English";
+
+/* مساحات العمل العشر */
+"workspace.home" = "الاستوديو الرئيسي";
+"workspace.editor" = "محرر الفيديو";
+"workspace.motion" = "الموشن جرافيك";
+"workspace.vfx" = "استوديو المؤثرات";
+"workspace.color" = "تلوين السينما";
+"workspace.audio" = "استوديو الصوت";
+"workspace.studio3d" = "الاستوديو ثلاثي الأبعاد";
+"workspace.ai" = "الذكاء الاصطناعي";
+"workspace.export" = "مركز التصدير";
+"workspace.projects" = "إدارة المشاريع";
+
+/* الإجراءات العامة */
+"action.importMedia" = "استيراد وسائط";
+"action.addText" = "إضافة نص";
+"action.addArabicTitle" = "إضافة عنوان عربي";
+"action.undo" = "تراجع";
+"action.redo" = "إعادة";
+"action.save" = "حفظ";
+"action.cancel" = "إلغاء";
+"action.delete" = "حذف";
+"action.duplicate" = "تكرار";
+"action.rename" = "إعادة تسمية";
+"action.create" = "إنشاء";
+"action.apply" = "تطبيق";
+"action.reset" = "إعادة ضبط";
+"action.export" = "تصدير";
+"action.import" = "استيراد";
+"action.play" = "تشغيل";
+"action.pause" = "إيقاف مؤقت";
+"action.record" = "تسجيل";
+"action.stop" = "إيقاف";
+
+/* الاستوديو الرئيسي والترحيب */
+"home.welcome" = "مرحباً بك في MOTION X ELITE";
+"home.tagline" = "مونتاج سينمائي ومؤثرات Metal ورسوميات 3D وخطوط عربية احترافية على iPhone";
+"home.newProject" = "مشروع جديد";
+"home.quickTemplates" = "قوالب سريعة";
+"home.recentProjects" = "المشاريع الأخيرة";
+"home.recoverSession" = "استعادة الجلسة غير المحفوظة";
+"home.template.cinematic" = "سينمائي 16:9";
+"home.template.reels" = "ريلز عمودي 9:16";
+"home.template.square" = "مربع إعلاني 1:1";
+"home.template.arabicTitle" = "عنوان عربي متحرك";
+
+/* الخط الزمني ومحرر الفيديو */
+"editor.split" = "قص";
+"editor.trimStart" = "تقصير البداية";
+"editor.trimEnd" = "تقصير النهاية";
+"editor.ripple" = "تحرير متتابع";
+"editor.reverse" = "عكس الفيديو";
+"editor.freeze" = "تجميد الإطار";
+"editor.speed" = "السرعة";
+"editor.speedRamp" = "تدرج السرعة";
+"editor.opticalFlow" = "التدفق البصري";
+"editor.group" = "تجميع المقاطع";
+"editor.precomp" = "تكوين متداخل";
+"editor.transitions" = "الانتقالات";
+"editor.aspectRatio" = "نسبة العرض";
+"editor.crop" = "اقتصاص";
+"editor.proxyMedia" = "وسائط البروكسي";
+"editor.addTrack" = "إضافة مسار";
+"editor.noClipSelected" = "اختر مقطعاً من الخط الزمني لتعديل خصائصه";
+
+/* الانتقالات */
+"transition.crossDissolve" = "تلاشي متقاطع";
+"transition.dipToBlack" = "تلاشي إلى الأسود";
+"transition.cinematicWipe" = "مسح سينمائي";
+"transition.zoomIn" = "تقريب سريع";
+"transition.zoomOut" = "تبعيد سريع";
+"transition.whipPanLeft" = "انتقال سحب يسار";
+"transition.whipPanRight" = "انتقال سحب يمين";
+"transition.glitchSlice" = "تقطيع رقمي";
+"transition.lightLeakWarm" = "تسرب ضوئي دافئ";
+"transition.flashWhite" = "وميض أبيض";
+"transition.directionalBlur" = "تمويه اتجاهي";
+"transition.lensDistortion" = "تشويه العدسة";
+"transition.radialMask" = "قناع دائري";
+"transition.cube3DFlip" = "قلب مكعب ثلاثي الأبعاد";
+"transition.pageCurl3D" = "طي صفحة ثلاثي الأبعاد";
+
+/* الموشن جرافيك والإطارات المفتاحية */
+"motion.keyframes" = "الإطارات المفتاحية";
+"motion.addKeyframe" = "إضافة إطار مفتاحي";
+"motion.graphEditor" = "محرر المنحنيات";
+"motion.easing" = "منحنى الحركة";
+"motion.parenting" = "الربط الأبوي للطبقات";
+"motion.motionBlur" = "ضبابية الحركة";
+"motion.motionPath" = "مسار الحركة";
+"motion.typography" = "النصوص والخط العربي";
+"motion.subtitles" = "الترجمة وملفات SRT";
+"motion.importSRT" = "استيراد ملف SRT";
+"motion.exportSRT" = "تصدير ملف SRT";
+"motion.importFont" = "استيراد خط مخصص";
+"keyframe.prop.positionX" = "الموضع الأفقي X";
+"keyframe.prop.positionY" = "الموضع العمودي Y";
+"keyframe.prop.positionZ" = "العمق Z";
+"keyframe.prop.scaleX" = "الحجم الأفقي";
+"keyframe.prop.scaleY" = "الحجم العمودي";
+"keyframe.prop.rotationX" = "الدوران X";
+"keyframe.prop.rotationY" = "الدوران Y";
+"keyframe.prop.rotationZ" = "الدوران Z";
+"keyframe.prop.anchorX" = "نقطة الارتكاز X";
+"keyframe.prop.anchorY" = "نقطة الارتكاز Y";
+"keyframe.prop.opacity" = "الشفافية";
+"keyframe.prop.volume" = "مستوى الصوت";
+"keyframe.prop.maskExpansion" = "توسيع القناع";
+"keyframe.prop.maskFeather" = "تنعيم القناع";
+"keyframe.prop.effectIntensity" = "شدة المؤثر";
+"keyframe.prop.cameraX" = "الكاميرا X";
+"keyframe.prop.cameraY" = "الكاميرا Y";
+"keyframe.prop.cameraZ" = "الكاميرا Z";
+"keyframe.prop.cameraFOV" = "زاوية العدسة FOV";
+
+/* محرك النصوص العربية */
+"text.direction.auto" = "تلقائي (يمين/يسار)";
+"text.direction.rightToLeft" = "من اليمين لليسار (RTL)";
+"text.direction.leftToRight" = "من اليسار لليمين (LTR)";
+"text.numerals.preserve" = "الأرقام الأصلية";
+"text.numerals.westernArabic" = "123 (أرقام غربية)";
+"text.numerals.easternArabic" = "١٢٣ (أرقام عربية)";
+"text.anim.none" = "ثابت";
+"text.anim.cinematicFadeUp" = "ظهور سينمائي للأعلى";
+"text.anim.typewriter" = "آلة كاتبة";
+"text.anim.kineticBounce" = "ارتداد حركي";
+"text.anim.arabicCalligraphyReveal" = "كشف خط عربي";
+"text.anim.neonFlicker" = "وميض نيون";
+"text.anim.slideFromEdge" = "انزلاق من الحافة";
+"text.anim.maskWipeReveal" = "كشف بقناع";
+"text.anim.scalePop3D" = "بروز ثلاثي الأبعاد";
+
+/* تصنيفات المؤثرات والمؤثرات الـ 41 */
+"vfx.category.cinematic" = "سينمائي";
+"vfx.category.energy" = "طاقة";
+"vfx.category.atmospheric" = "جوي";
+"vfx.category.digital" = "رقمي";
+"vfx.category.advanced" = "متقدم";
+"vfx.intensity" = "الشدة";
+"vfx.masking" = "الأقنعة والعزل";
+"vfx.tracking" = "تتبع الحركة";
+"vfx.presets" = "القوالب المخصصة";
+"vfx.savePreset" = "حفظ كقالب";
+"vfx.effect.bloom" = "توهج سينمائي";
+"vfx.effect.glow" = "إشعاع";
+"vfx.effect.filmGrain" = "تحبب الفيلم";
+"vfx.effect.halation" = "هالة ضوئية";
+"vfx.effect.chromaticAberration" = "انزياح لوني";
+"vfx.effect.lensDistortion" = "تشويه العدسة";
+"vfx.effect.lensFlare" = "وهج العدسة";
+"vfx.effect.depthOfField" = "عمق الميدان";
+"vfx.effect.motionBlur" = "ضبابية الحركة";
+"vfx.effect.vignette" = "تعتيم الحواف";
+"vfx.effect.lightning" = "برق";
+"vfx.effect.electricArcs" = "أقواس كهربائية";
+"vfx.effect.energyAura" = "هالة طاقة";
+"vfx.effect.plasma" = "بلازما";
+"vfx.effect.shockwaves" = "موجات صدمية";
+"vfx.effect.energyBeams" = "أشعة طاقة";
+"vfx.effect.magicalParticles" = "جسيمات سحرية";
+"vfx.effect.smoke" = "دخان";
+"vfx.effect.fog" = "ضباب";
+"vfx.effect.rain" = "مطر";
+"vfx.effect.snow" = "ثلج";
+"vfx.effect.fire" = "نار";
+"vfx.effect.dust" = "غبار";
+"vfx.effect.sparks" = "شرر";
+"vfx.effect.floatingParticles" = "جسيمات طافية";
+"vfx.effect.glitch" = "خلل رقمي";
+"vfx.effect.rgbSplit" = "انفصال RGB";
+"vfx.effect.vhs" = "شريط VHS";
+"vfx.effect.datamosh" = "تداخل الإطارات";
+"vfx.effect.pixelSorting" = "فرز البكسلات";
+"vfx.effect.digitalDistortion" = "تشويه رقمي";
+"vfx.effect.scanLines" = "خطوط مسح تلفزيوني";
+"vfx.effect.particleSimulation" = "محاكاة الجسيمات";
+"vfx.effect.customShader" = "شيدر Metal مخصص";
+"vfx.effect.displacementMap" = "خريطة الإزاحة";
+"vfx.effect.fractalEffect" = "تأثير فراكتل";
+"vfx.effect.lightRays" = "أشعة ضوئية";
+"vfx.effect.volumetricLight" = "إضاءة حجمية";
+"vfx.effect.blackHole" = "ثقب أسود";
+"vfx.effect.portal" = "بوابة زمنية";
+"vfx.effect.screenDistortion" = "تشويه الشاشة";
+"vfx.param.threshold" = "العتبة";
+"vfx.param.radius" = "نصف القطر";
+"vfx.param.warmth" = "الدفء";
+"vfx.param.size" = "الحجم";
+"vfx.param.roughness" = "الخشونة";
+"vfx.param.spread" = "الانتشار";
+"vfx.param.offset" = "الإزاحة";
+"vfx.param.angle" = "الزاوية";
+"vfx.param.curvature" = "الانحناء";
+"vfx.param.scale" = "المقياس";
+"vfx.param.centerX" = "المركز X";
+"vfx.param.centerY" = "المركز Y";
+"vfx.param.swirl" = "الدوامة";
+"vfx.param.speed" = "السرعة";
+"vfx.param.density" = "الكثافة";
+
+/* الأقنعة وأوضاع الدمج والتتبع */
+"mask.shape.rectangle" = "مستطيل";
+"mask.shape.circle" = "دائرة";
+"mask.shape.freeform" = "حر";
+"mask.shape.bezier" = "منحنى بيزيه";
+"mask.shape.aiSubject" = "عزل الخلفية بالذكاء الاصطناعي";
+"mask.chromaKey" = "الشاشة الخضراء (كروما كي)";
+"mask.lumaKey" = "عزل الإضاءة (لوما كي)";
+"mask.feather" = "تنعيم الحواف";
+"mask.expansion" = "التوسيع";
+"mask.invert" = "عكس القناع";
+"blend.normal" = "عادي";
+"blend.multiply" = "ضرب";
+"blend.screen" = "شاشة";
+"blend.overlay" = "تراكب";
+"blend.darken" = "تعتيم";
+"blend.lighten" = "تفتيح";
+"blend.colorDodge" = "تفتيح لوني";
+"blend.colorBurn" = "حرق لوني";
+"blend.softLight" = "ضوء ناعم";
+"blend.hardLight" = "ضوء قوي";
+"blend.difference" = "فرق";
+"blend.exclusion" = "استبعاد";
+"blend.add" = "إضافة";
+"blend.subtract" = "طرح";
+"blend.hue" = "درجة اللون";
+"blend.luminosity" = "الإضاءة";
+"tracking.mode.object" = "تتبع الأجسام";
+"tracking.mode.point" = "تتبع النقاط";
+"tracking.mode.face" = "تتبع الوجه";
+"tracking.mode.planar" = "تتبع السطوح";
+"tracking.start" = "بدء التتبع";
+"tracking.stabilize" = "تثبيت الفيديو";
+"tracking.exportData" = "تصدير بيانات التتبع JSON";
+
+/* التلوين السينمائي */
+"color.wheels" = "عجلات الألوان";
+"color.curves" = "منحنيات RGB";
+"color.hsl" = "تعديل HSL والدرجات";
+"color.luts" = "ملفات LUT والأفلام";
+"color.lift" = "الظلال (Lift)";
+"color.gamma" = "الوسط (Gamma)";
+"color.gain" = "الإضاءة (Gain)";
+"color.exposure" = "التعريض";
+"color.contrast" = "التباين";
+"color.saturation" = "التشبع";
+"color.temperature" = "الحرارة اللونية";
+"color.tint" = "الصبغة";
+"color.skinTone" = "حماية لون البشرة";
+"color.importLUT" = "استيراد ملف LUT";
+"color.exportLUT" = "تصدير LUT مخصص";
+"color.space.rec709" = "Rec. 709";
+"color.space.appleLog" = "Apple Log";
+"color.space.hdrHLG" = "HDR HLG";
+"color.space.hdrPQ" = "HDR PQ";
+"color.space.displayP3" = "Display P3";
+"color.film.none" = "بدون";
+"color.film.kodak2383" = "كوداك 2383";
+"color.film.fujiEterna" = "فوجي إيتيرنا";
+"color.film.cineStill800T" = "سينستيل 800T";
+"color.film.kodakPortra400" = "كوداك بورترا 400";
+"color.film.ilfordHP5Mono" = "أبيض وأسود HP5";
+
+/* استوديو الصوت */
+"audio.mixer" = "المازج الصوتي";
+"audio.eq" = "معادل 10 نطاقات";
+"audio.dynamics" = "الضاغط والمحدد";
+"audio.fx" = "الصدى والتردد";
+"audio.voiceover" = "تسجيل التعليق الصوتي";
+"audio.beatDetect" = "اكتشاف الإيقاع";
+"audio.ducking" = "خفض الموسيقى التلقائي";
+"audio.noiseReduction" = "تقليل الضوضاء";
+"audio.voiceIsolation" = "عزل الصوت البشري";
+
+/* الاستوديو ثلاثي الأبعاد */
+"studio3d.enable" = "تفعيل الطبقة ثلاثية الأبعاد";
+"studio3d.text" = "نص ثلاثي الأبعاد بارز";
+"studio3d.camera" = "كاميرا ثلاثية الأبعاد";
+"studio3d.lighting" = "الإضاءة والظلال";
+"studio3d.materials" = "الخامات الفيزيائية PBR";
+"studio3d.particles" = "باعث الجسيمات 3D";
+
+/* الذكاء الاصطناعي */
+"ai.autoCaptionsAr" = "ترجمة تلقائية (عربي)";
+"ai.autoCaptionsEn" = "ترجمة تلقائية (إنجليزي)";
+"ai.bgRemoval" = "إزالة الخلفية بالذكاء الاصطناعي";
+"ai.sceneDetect" = "اكتشاف تقطيعات المشاهد";
+"ai.smartReframe" = "إعادة التأطير الذكي";
+"ai.autoEnhance" = "تحسين تلقائي للفيديو";
+"ai.suggestions" = "اقتراحات المونتاج الذكية";
+"ai.suggestion.sceneCut" = "تم اكتشاف انتقال مشهد";
+"ai.suggestion.beatSync" = "مزامنة الإيقاع الموسيقي متاحة";
+"ai.suggestion.smartReframe" = "تحسين الإطار للفيديو العمودي";
+
+/* مركز التصدير */
+"export.format" = "صيغة الملف";
+"export.codec" = "ترميز الفيديو";
+"export.resolution" = "الدقة";
+"export.frameRate" = "معدل الإطارات";
+"export.bitrate" = "معدل البت";
+"export.hdr" = "تصدير HDR (10-بت HLG)";
+"export.burnSubtitles" = "دمج الترجمة العربية والإنجليزية";
+"export.start" = "بدء التصدير بالمعالج الرسومي";
+"export.cancel" = "إلغاء التصدير";
+"export.complete" = "اكتمل التصدير بنجاح";
+"export.saveToPhotos" = "حفظ في مكتبة الصور";
+
+/* الإشعارات والأخطاء */
+"status.saved" = "تم حفظ المشروع";
+"status.exported" = "تم تصدير الفيديو بنجاح";
+"status.thermalWarning" = "حرارة الجهاز مرتفعة — تم تكييف جودة المعاينة";
+"error.noMedia" = "يرجى استيراد مقطع فيديو أو صوت أولاً لتشغيل هذه الأداة.";

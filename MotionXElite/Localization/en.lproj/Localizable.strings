@@ -1,0 +1,322 @@
+/* MOTION X ELITE — English Localization */
+
+/* App & Navigation */
+"app.title" = "MOTION X ELITE";
+"app.subtitle" = "Professional Video & VFX Studio";
+"mode.simple" = "Simple";
+"mode.pro" = "Pro";
+"lang.selector" = "Language";
+"lang.arabic" = "العربية";
+"lang.english" = "English";
+
+/* 10 Workspaces */
+"workspace.home" = "Home Studio";
+"workspace.editor" = "Video Editor";
+"workspace.motion" = "Motion Graphics";
+"workspace.vfx" = "VFX Studio";
+"workspace.color" = "Color Studio";
+"workspace.audio" = "Audio Studio";
+"workspace.studio3d" = "3D Studio";
+"workspace.ai" = "AI Studio";
+"workspace.export" = "Export Center";
+"workspace.projects" = "Projects";
+
+/* Common Actions */
+"action.importMedia" = "Import Media";
+"action.addText" = "Add Title";
+"action.addArabicTitle" = "Add Arabic Title";
+"action.undo" = "Undo";
+"action.redo" = "Redo";
+"action.save" = "Save";
+"action.cancel" = "Cancel";
+"action.delete" = "Delete";
+"action.duplicate" = "Duplicate";
+"action.rename" = "Rename";
+"action.create" = "Create";
+"action.apply" = "Apply";
+"action.reset" = "Reset";
+"action.export" = "Export";
+"action.import" = "Import";
+"action.play" = "Play";
+"action.pause" = "Pause";
+"action.record" = "Record";
+"action.stop" = "Stop";
+
+/* Home Studio & Onboarding */
+"home.welcome" = "Welcome to MOTION X ELITE";
+"home.tagline" = "Cinema-grade editing, Metal VFX, 3D & Arabic Typography on iPhone";
+"home.newProject" = "New Project";
+"home.quickTemplates" = "Quick Templates";
+"home.recentProjects" = "Recent Projects";
+"home.recoverSession" = "Recover Unsaved Session";
+"home.template.cinematic" = "Cinematic 16:9";
+"home.template.reels" = "Vertical Reels 9:16";
+"home.template.square" = "Square Promo 1:1";
+"home.template.arabicTitle" = "Arabic Motion Title";
+
+/* Timeline & Video Editor */
+"editor.split" = "Split";
+"editor.trimStart" = "Trim In";
+"editor.trimEnd" = "Trim Out";
+"editor.ripple" = "Ripple Edit";
+"editor.reverse" = "Reverse";
+"editor.freeze" = "Freeze Frame";
+"editor.speed" = "Speed";
+"editor.speedRamp" = "Speed Ramp";
+"editor.opticalFlow" = "Optical Flow";
+"editor.group" = "Group Clips";
+"editor.precomp" = "Pre-Compose";
+"editor.transitions" = "Transitions";
+"editor.aspectRatio" = "Aspect Ratio";
+"editor.crop" = "Crop";
+"editor.proxyMedia" = "Proxy Media";
+"editor.addTrack" = "Add Track";
+"editor.noClipSelected" = "Select a clip on the timeline to edit its properties";
+
+/* Transitions */
+"transition.crossDissolve" = "Cross Dissolve";
+"transition.dipToBlack" = "Dip to Black";
+"transition.cinematicWipe" = "Cinematic Wipe";
+"transition.zoomIn" = "Zoom In";
+"transition.zoomOut" = "Zoom Out";
+"transition.whipPanLeft" = "Whip Pan Left";
+"transition.whipPanRight" = "Whip Pan Right";
+"transition.glitchSlice" = "Glitch Slice";
+"transition.lightLeakWarm" = "Warm Light Leak";
+"transition.flashWhite" = "Flash White";
+"transition.directionalBlur" = "Directional Blur";
+"transition.lensDistortion" = "Lens Distortion";
+"transition.radialMask" = "Radial Mask";
+"transition.cube3DFlip" = "3D Cube Flip";
+"transition.pageCurl3D" = "3D Page Curl";
+
+/* Motion Graphics & Keyframes */
+"motion.keyframes" = "Keyframes";
+"motion.addKeyframe" = "Add Keyframe";
+"motion.graphEditor" = "Graph Editor";
+"motion.easing" = "Easing Curve";
+"motion.parenting" = "Parent Layer";
+"motion.motionBlur" = "Motion Blur";
+"motion.motionPath" = "Motion Path";
+"motion.typography" = "Typography & Arabic Text";
+"motion.subtitles" = "Subtitles & SRT";
+"motion.importSRT" = "Import SRT";
+"motion.exportSRT" = "Export SRT";
+"motion.importFont" = "Import Font";
+"keyframe.prop.positionX" = "Position X";
+"keyframe.prop.positionY" = "Position Y";
+"keyframe.prop.positionZ" = "Position Z";
+"keyframe.prop.scaleX" = "Scale X";
+"keyframe.prop.scaleY" = "Scale Y";
+"keyframe.prop.rotationX" = "Rotation X";
+"keyframe.prop.rotationY" = "Rotation Y";
+"keyframe.prop.rotationZ" = "Rotation Z";
+"keyframe.prop.anchorX" = "Anchor X";
+"keyframe.prop.anchorY" = "Anchor Y";
+"keyframe.prop.opacity" = "Opacity";
+"keyframe.prop.volume" = "Volume";
+"keyframe.prop.maskExpansion" = "Mask Expansion";
+"keyframe.prop.maskFeather" = "Mask Feather";
+"keyframe.prop.effectIntensity" = "Effect Intensity";
+"keyframe.prop.cameraX" = "Camera X";
+"keyframe.prop.cameraY" = "Camera Y";
+"keyframe.prop.cameraZ" = "Camera Z";
+"keyframe.prop.cameraFOV" = "Camera FOV";
+
+/* Text & Arabic Engine */
+"text.direction.auto" = "Auto (RTL/LTR)";
+"text.direction.rightToLeft" = "Right to Left (RTL)";
+"text.direction.leftToRight" = "Left to Right (LTR)";
+"text.numerals.preserve" = "Original";
+"text.numerals.westernArabic" = "123 (Western)";
+"text.numerals.easternArabic" = "١٢٣ (Arabic)";
+"text.anim.none" = "Static";
+"text.anim.cinematicFadeUp" = "Cinematic Fade Up";
+"text.anim.typewriter" = "Typewriter";
+"text.anim.kineticBounce" = "Kinetic Bounce";
+"text.anim.arabicCalligraphyReveal" = "Arabic Calligraphy Reveal";
+"text.anim.neonFlicker" = "Neon Flicker";
+"text.anim.slideFromEdge" = "Slide From Edge";
+"text.anim.maskWipeReveal" = "Mask Wipe Reveal";
+"text.anim.scalePop3D" = "3D Scale Pop";
+
+/* VFX Categories & 41 Effects */
+"vfx.category.cinematic" = "Cinematic";
+"vfx.category.energy" = "Energy";
+"vfx.category.atmospheric" = "Atmospheric";
+"vfx.category.digital" = "Digital";
+"vfx.category.advanced" = "Advanced";
+"vfx.intensity" = "Intensity";
+"vfx.masking" = "Masking & Keying";
+"vfx.tracking" = "Motion Tracking";
+"vfx.presets" = "Custom Presets";
+"vfx.savePreset" = "Save Preset";
+"vfx.effect.bloom" = "Bloom";
+"vfx.effect.glow" = "Glow";
+"vfx.effect.filmGrain" = "Film Grain";
+"vfx.effect.halation" = "Halation";
+"vfx.effect.chromaticAberration" = "Chromatic Aberration";
+"vfx.effect.lensDistortion" = "Lens Distortion";
+"vfx.effect.lensFlare" = "Lens Flare";
+"vfx.effect.depthOfField" = "Depth of Field";
+"vfx.effect.motionBlur" = "Motion Blur";
+"vfx.effect.vignette" = "Vignette";
+"vfx.effect.lightning" = "Lightning";
+"vfx.effect.electricArcs" = "Electric Arcs";
+"vfx.effect.energyAura" = "Energy Aura";
+"vfx.effect.plasma" = "Plasma";
+"vfx.effect.shockwaves" = "Shockwaves";
+"vfx.effect.energyBeams" = "Energy Beams";
+"vfx.effect.magicalParticles" = "Magical Particles";
+"vfx.effect.smoke" = "Smoke";
+"vfx.effect.fog" = "Fog";
+"vfx.effect.rain" = "Rain";
+"vfx.effect.snow" = "Snow";
+"vfx.effect.fire" = "Fire";
+"vfx.effect.dust" = "Dust";
+"vfx.effect.sparks" = "Sparks";
+"vfx.effect.floatingParticles" = "Floating Particles";
+"vfx.effect.glitch" = "Glitch";
+"vfx.effect.rgbSplit" = "RGB Split";
+"vfx.effect.vhs" = "VHS Tape";
+"vfx.effect.datamosh" = "Datamosh";
+"vfx.effect.pixelSorting" = "Pixel Sorting";
+"vfx.effect.digitalDistortion" = "Digital Distortion";
+"vfx.effect.scanLines" = "Scan Lines";
+"vfx.effect.particleSimulation" = "Particle Simulation";
+"vfx.effect.customShader" = "Custom Metal Shader";
+"vfx.effect.displacementMap" = "Displacement Map";
+"vfx.effect.fractalEffect" = "Fractal Field";
+"vfx.effect.lightRays" = "Light Rays";
+"vfx.effect.volumetricLight" = "Volumetric Light";
+"vfx.effect.blackHole" = "Black Hole";
+"vfx.effect.portal" = "Dimensional Portal";
+"vfx.effect.screenDistortion" = "Screen Distortion";
+"vfx.param.threshold" = "Threshold";
+"vfx.param.radius" = "Radius";
+"vfx.param.warmth" = "Warmth";
+"vfx.param.size" = "Size";
+"vfx.param.roughness" = "Roughness";
+"vfx.param.spread" = "Spread";
+"vfx.param.offset" = "Offset";
+"vfx.param.angle" = "Angle";
+"vfx.param.curvature" = "Curvature";
+"vfx.param.scale" = "Scale";
+"vfx.param.centerX" = "Center X";
+"vfx.param.centerY" = "Center Y";
+"vfx.param.swirl" = "Swirl";
+"vfx.param.speed" = "Speed";
+"vfx.param.density" = "Density";
+
+/* Masking, Blend Modes & Tracking */
+"mask.shape.rectangle" = "Rectangle";
+"mask.shape.circle" = "Circle";
+"mask.shape.freeform" = "Freeform";
+"mask.shape.bezier" = "Bézier";
+"mask.shape.aiSubject" = "AI Background Removal";
+"mask.chromaKey" = "Green Screen (Chroma Key)";
+"mask.lumaKey" = "Luma Key";
+"mask.feather" = "Feather";
+"mask.expansion" = "Expansion";
+"mask.invert" = "Invert Mask";
+"blend.normal" = "Normal";
+"blend.multiply" = "Multiply";
+"blend.screen" = "Screen";
+"blend.overlay" = "Overlay";
+"blend.darken" = "Darken";
+"blend.lighten" = "Lighten";
+"blend.colorDodge" = "Color Dodge";
+"blend.colorBurn" = "Color Burn";
+"blend.softLight" = "Soft Light";
+"blend.hardLight" = "Hard Light";
+"blend.difference" = "Difference";
+"blend.exclusion" = "Exclusion";
+"blend.add" = "Add";
+"blend.subtract" = "Subtract";
+"blend.hue" = "Hue";
+"blend.luminosity" = "Luminosity";
+"tracking.mode.object" = "Object Tracking";
+"tracking.mode.point" = "Point Tracking";
+"tracking.mode.face" = "Face Tracking";
+"tracking.mode.planar" = "Planar Tracking";
+"tracking.start" = "Start Tracking";
+"tracking.stabilize" = "Stabilize Video";
+"tracking.exportData" = "Export Tracking JSON";
+
+/* Color Grading */
+"color.wheels" = "Color Wheels";
+"color.curves" = "RGB Curves";
+"color.hsl" = "HSL & Hue Curves";
+"color.luts" = "LUTs & Film";
+"color.lift" = "Lift (Shadows)";
+"color.gamma" = "Gamma (Midtones)";
+"color.gain" = "Gain (Highlights)";
+"color.exposure" = "Exposure";
+"color.contrast" = "Contrast";
+"color.saturation" = "Saturation";
+"color.temperature" = "Temperature";
+"color.tint" = "Tint";
+"color.skinTone" = "Skin Tone Protection";
+"color.importLUT" = "Import .cube LUT";
+"color.exportLUT" = "Export Custom .cube LUT";
+"color.space.rec709" = "Rec. 709";
+"color.space.appleLog" = "Apple Log";
+"color.space.hdrHLG" = "HDR HLG";
+"color.space.hdrPQ" = "HDR PQ (Dolby Vision)";
+"color.space.displayP3" = "Display P3";
+"color.film.none" = "None";
+"color.film.kodak2383" = "Kodak 2383";
+"color.film.fujiEterna" = "Fuji Eterna";
+"color.film.cineStill800T" = "CineStill 800T";
+"color.film.kodakPortra400" = "Kodak Portra 400";
+"color.film.ilfordHP5Mono" = "Ilford HP5 B&W";
+
+/* Audio Studio */
+"audio.mixer" = "Mixer";
+"audio.eq" = "10-Band Equalizer";
+"audio.dynamics" = "Compressor & Limiter";
+"audio.fx" = "Reverb & Echo";
+"audio.voiceover" = "Voice-Over Studio";
+"audio.beatDetect" = "Detect Beats";
+"audio.ducking" = "Auto Audio Ducking";
+"audio.noiseReduction" = "Noise Reduction";
+"audio.voiceIsolation" = "Voice Isolation";
+
+/* 3D Studio */
+"studio3d.enable" = "Enable 3D Layer";
+"studio3d.text" = "3D Extruded Text";
+"studio3d.camera" = "3D Camera";
+"studio3d.lighting" = "Studio Lighting & Shadows";
+"studio3d.materials" = "PBR Materials";
+"studio3d.particles" = "3D Particle Emitter";
+
+/* AI Studio */
+"ai.autoCaptionsAr" = "Auto Captions (Arabic)";
+"ai.autoCaptionsEn" = "Auto Captions (English)";
+"ai.bgRemoval" = "AI Background Removal";
+"ai.sceneDetect" = "Scene Cut Detection";
+"ai.smartReframe" = "Smart Reframing";
+"ai.autoEnhance" = "AI Auto Enhance";
+"ai.suggestions" = "AI Editing Suggestions";
+"ai.suggestion.sceneCut" = "Detected Scene Cut";
+"ai.suggestion.beatSync" = "Music Beat Sync Available";
+"ai.suggestion.smartReframe" = "Optimize Framing for Portrait";
+
+/* Export Center */
+"export.format" = "Container Format";
+"export.codec" = "Video Codec";
+"export.resolution" = "Resolution";
+"export.frameRate" = "Frame Rate";
+"export.bitrate" = "Target Bitrate";
+"export.hdr" = "Export HDR (HLG 10-bit)";
+"export.burnSubtitles" = "Burn-In Arabic/English Subtitles";
+"export.start" = "Start Hardware Export";
+"export.cancel" = "Cancel Export";
+"export.complete" = "Export Complete";
+"export.saveToPhotos" = "Save to Photos Library";
+
+/* Notifications & Errors */
+"status.saved" = "Project saved";
+"status.exported" = "Export finished successfully";
+"status.thermalWarning" = "Thermal throttling active — preview quality adapted";
+"error.noMedia" = "Import a video or audio clip first to run this tool.";
