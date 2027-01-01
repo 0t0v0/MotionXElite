@@ -116,7 +116,22 @@ public final class AIStudioEngine: ObservableObject {
             let text = bufferWords.map(\.substring).joined(separator: " ")
             let start = first.timestamp
             let end = max(start + 0.35, last.timestamp + last.duration)
-            cues.append(SubtitleCue(index: cues.count + 1, startTime: start, endTime: end, text: text, languageCode: langShort))
+            let wordTimings = bufferWords.map { seg in
+                SubtitleWordTiming(
+                    word: seg.substring,
+                    startTime: seg.timestamp,
+                    endTime: max(seg.timestamp + 0.05, seg.timestamp + seg.duration),
+                    confidence: Double(seg.confidence)
+                )
+            }
+            cues.append(SubtitleCue(
+                index: cues.count + 1,
+                startTime: start,
+                endTime: end,
+                text: text,
+                languageCode: langShort,
+                words: wordTimings
+            ))
             bufferWords.removeAll()
         }
 

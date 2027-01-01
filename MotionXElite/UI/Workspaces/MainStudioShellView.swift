@@ -24,6 +24,7 @@ public struct MainStudioShellView: View {
                     switch coordinator.activeWorkspace {
                     case .home: HomeStudioView()
                     case .editor: VideoEditorWorkspaceView(showingMediaImporter: $showingMediaImporter)
+                    case .kozaPro: KozaProStudioWorkspaceView(showingMediaImporter: $showingMediaImporter)
                     case .motion: MotionGraphicsWorkspaceView()
                     case .vfx: VFXStudioWorkspaceView()
                     case .color: ColorStudioWorkspaceView()

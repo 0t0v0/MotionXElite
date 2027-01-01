@@ -16,17 +16,44 @@ public struct MultiTrackTimelineView: View {
         let totalWidth = max(340, CGFloat(coordinator.project.duration + 3.0) * pps)
 
         VStack(spacing: 6) {
-            // Timeline Zoom & Quick Track Add Bar
+            // Timeline Zoom, BPM Badge & Quick Track Add Bar
             HStack(spacing: 10) {
                 Button {
                     coordinator.commitEdit(actionName: "Add Video Track") { proj in
                         _ = TimelineEngine.addTrack(to: &proj.timeline, type: .overlay)
+                        TimelineEngine.normalizeTrackZIndices(in: &proj.timeline)
                     }
                 } label: {
                     Label(localization.localized("editor.addTrack"), systemImage: "plus.rectangle.on.rectangle")
                         .font(.caption.weight(.semibold))
                 }
                 .foregroundColor(StudioTheme.gold)
+
+                Button {
+                    coordinator.commitEdit(actionName: "Add Adjustment Layer") { proj in
+                        let adj = TimelineEngine.addAdjustmentLayer(
+                            startTime: coordinator.previewEngine.currentTime,
+                            duration: min(4.0, max(1.0, proj.duration)),
+                            in: &proj.timeline
+                        )
+                        TimelineEngine.normalizeTrackZIndices(in: &proj.timeline)
+                        coordinator.selectedClipID = adj.id
+                    }
+                } label: {
+                    Label("ADJ", systemImage: "slider.horizontal.below.square.filled.and.square")
+                        .font(.caption.weight(.bold))
+                }
+                .foregroundColor(Color.purple.opacity(0.95))
+
+                if let bpm = coordinator.project.detectedBPM, bpm > 0 {
+                    Text("\(Int(bpm.rounded())) BPM")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundColor(StudioTheme.obsidian)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(StudioTheme.goldBright)
+                        .clipShape(Capsule())
+                }
 
                 Spacer()
 
@@ -38,7 +65,7 @@ public struct MultiTrackTimelineView: View {
                     set: { coordinator.project.timeline.zoomScale = $0 }
                 ), in: 0.35...3.0)
                 .tint(StudioTheme.gold)
-                .frame(width: 110)
+                .frame(width: 96)
                 Image(systemName: "plus.magnifyingglass")
                     .font(.caption)
                     .foregroundColor(StudioTheme.textSecondary)
@@ -49,7 +76,7 @@ public struct MultiTrackTimelineView: View {
             ScrollView(.horizontal, showsIndicators: true) {
                 ZStack(alignment: .topLeading) {
                     VStack(alignment: .leading, spacing: 6) {
-                        // Time Ruler + Beat Markers
+                        // Time Ruler + Beat / Scene / Manual Markers
                         rulerView(width: totalWidth, pps: pps)
 
                         // Tracks
@@ -59,19 +86,19 @@ public struct MultiTrackTimelineView: View {
                     }
 
                     // Gold Playhead Needle
-                    let playheadX = 64 + CGFloat(coordinator.previewEngine.currentTime) * pps
+                    let playheadX = 76 + CGFloat(coordinator.previewEngine.currentTime) * pps
                     Rectangle()
                         .fill(StudioTheme.goldBright)
                         .frame(width: 2)
                         .offset(x: playheadX)
                         .allowsHitTesting(false)
                 }
-                .frame(width: totalWidth + 80, alignment: .leading)
+                .frame(width: totalWidth + 92, alignment: .leading)
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onChanged { value in
-                            let x = max(0, value.location.x - 64)
+                            let x = max(0, value.location.x - 76)
                             let targetTime = Double(x / pps)
                             coordinator.previewEngine.seek(to: targetTime)
                         }
@@ -93,7 +120,7 @@ public struct MultiTrackTimelineView: View {
         return ZStack(alignment: .leading) {
             Rectangle()
                 .fill(StudioTheme.obsidian)
-                .frame(width: width + 64, height: 22)
+                .frame(width: width + 76, height: 24)
 
             ForEach(0...totalSecs, id: \.self) { sec in
                 VStack(spacing: 1) {
@@ -104,27 +131,70 @@ public struct MultiTrackTimelineView: View {
                         .fill(StudioTheme.textSecondary.opacity(0.4))
                         .frame(width: 1, height: 6)
                 }
-                .offset(x: 64 + CGFloat(sec) * pps)
+                .offset(x: 76 + CGFloat(sec) * pps)
             }
 
-            // Detected Beat Markers on Ruler
-            ForEach(coordinator.project.beatMarkers) { beat in
-                Circle()
-                    .fill(beat.isDownbeat ? StudioTheme.goldBright : StudioTheme.emerald)
-                    .frame(width: 6, height: 6)
-                    .offset(x: 61 + CGFloat(beat.time) * pps, y: 6)
+            // Legacy Beat Markers fallback when unified timelineMarkers has no beat markers
+            if coordinator.project.timelineMarkers.isEmpty {
+                ForEach(coordinator.project.beatMarkers) { beat in
+                    Circle()
+                        .fill(beat.isDownbeat ? StudioTheme.goldBright : StudioTheme.emerald)
+                        .frame(width: 6, height: 6)
+                        .offset(x: 73 + CGFloat(beat.time) * pps, y: 7)
+                }
+            }
+
+            // Unified Koza Pro Timeline Markers (Beats, Downbeats, Scene Cuts, Black/Duplicate Frames, Manual)
+            ForEach(coordinator.project.timelineMarkers) { marker in
+                markerPin(for: marker)
+                    .offset(x: 72 + CGFloat(marker.time) * pps, y: 5)
+                    .onTapGesture {
+                        coordinator.previewEngine.seek(to: marker.time)
+                    }
             }
         }
     }
 
+    private func markerPin(for marker: TimelineMarker) -> some View {
+        let color: Color
+        switch marker.kind {
+        case .downbeat: color = StudioTheme.goldBright
+        case .strongBeat: color = Color.orange
+        case .beat: color = StudioTheme.emerald
+        case .sceneCut: color = Color.cyan
+        case .blackFrame: color = StudioTheme.danger
+        case .duplicateFrame: color = Color.purple
+        case .manual: color = Color.white
+        }
+        return RoundedRectangle(cornerRadius: 2)
+            .fill(color)
+            .frame(width: marker.kind == .downbeat || marker.kind == .sceneCut ? 6 : 4, height: 10)
+    }
+
     private func trackRow(track: Track, totalWidth: CGFloat, pps: CGFloat) -> some View {
         HStack(spacing: 0) {
-            // Track Header
-            VStack(spacing: 2) {
-                Text(track.name)
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .foregroundColor(StudioTheme.gold)
-                HStack(spacing: 4) {
+            // Track Header with Lock, Hide, Mute & Reorder Controls
+            VStack(spacing: 3) {
+                HStack(spacing: 3) {
+                    Text(track.name)
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundColor(track.type == .adjustment ? Color.purple : StudioTheme.gold)
+                    Button {
+                        coordinator.commitEdit(actionName: "Move Track Up") { proj in
+                            TimelineEngine.reorderTrack(trackID: track.id, moveHigher: true, in: &proj.timeline)
+                        }
+                    } label: {
+                        Image(systemName: "chevron.up").font(.system(size: 8)).foregroundColor(StudioTheme.textSecondary)
+                    }
+                    Button {
+                        coordinator.commitEdit(actionName: "Move Track Down") { proj in
+                            TimelineEngine.reorderTrack(trackID: track.id, moveHigher: false, in: &proj.timeline)
+                        }
+                    } label: {
+                        Image(systemName: "chevron.down").font(.system(size: 8)).foregroundColor(StudioTheme.textSecondary)
+                    }
+                }
+                HStack(spacing: 5) {
                     Button {
                         coordinator.commitEdit(actionName: "Toggle Track Mute") { proj in
                             if let idx = proj.timeline.tracks.firstIndex(where: { $0.id == track.id }) {
@@ -138,18 +208,25 @@ public struct MultiTrackTimelineView: View {
                     }
                     Button {
                         coordinator.commitEdit(actionName: "Toggle Track Hide") { proj in
-                            if let idx = proj.timeline.tracks.firstIndex(where: { $0.id == track.id }) {
-                                proj.timeline.tracks[idx].isHidden.toggle()
-                            }
+                            TimelineEngine.toggleTrackVisibility(trackID: track.id, in: &proj.timeline)
                         }
                     } label: {
                         Image(systemName: track.isHidden ? "eye.slash" : "eye")
                             .font(.system(size: 9))
                             .foregroundColor(track.isHidden ? StudioTheme.danger : StudioTheme.textSecondary)
                     }
+                    Button {
+                        coordinator.commitEdit(actionName: "Toggle Track Lock") { proj in
+                            TimelineEngine.toggleTrackLock(trackID: track.id, in: &proj.timeline)
+                        }
+                    } label: {
+                        Image(systemName: track.isLocked ? "lock.fill" : "lock.open")
+                            .font(.system(size: 9))
+                            .foregroundColor(track.isLocked ? StudioTheme.goldBright : StudioTheme.textSecondary)
+                    }
                 }
             }
-            .frame(width: 64, height: 42)
+            .frame(width: 76, height: 42)
             .background(StudioTheme.panel)
 
             // Clips Lane

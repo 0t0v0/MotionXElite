@@ -421,6 +421,80 @@ public enum TimelineEngine {
         }
     }
 
+    // MARK: - Professional Layer Tools (Adjustment Layers, Reordering, Locking, Visibility)
+
+    @discardableResult
+    public static func addAdjustmentLayer(
+        startTime: Double,
+        duration: Double = 4.0,
+        name: String = "Adjustment Layer",
+        effects: [VFXEffect] = [],
+        colorGrade: ColorGrade = ColorGrade(),
+        in timeline: inout Timeline
+    ) -> TimelineClip {
+        let adjTrackID: UUID
+        if let existing = timeline.tracks.first(where: { $0.type == .adjustment && !$0.isLocked }) {
+            adjTrackID = existing.id
+        } else {
+            adjTrackID = addTrack(to: &timeline, type: .adjustment, name: "ADJ\(timeline.tracks.filter { $0.type == .adjustment }.count + 1)").id
+        }
+        let clip = TimelineClip(
+            name: name,
+            kind: .adjustment,
+            timelineStart: max(0, startTime),
+            sourceStart: 0,
+            sourceDuration: max(0.2, duration),
+            effects: effects,
+            colorGrade: colorGrade
+        )
+        addClip(clip, toTrack: adjTrackID, in: &timeline)
+        return clip
+    }
+
+    /// Reorders a track up or down in the visual layer stack and synchronizes `zIndex`.
+    public static func reorderTrack(trackID: UUID, moveHigher: Bool, in timeline: inout Timeline) {
+        guard let idx = timeline.tracks.firstIndex(where: { $0.id == trackID }) else { return }
+        let targetIdx = moveHigher ? (idx - 1) : (idx + 1)
+        guard timeline.tracks.indices.contains(targetIdx) else { return }
+        timeline.tracks.swapAt(idx, targetIdx)
+        normalizeTrackZIndices(in: &timeline)
+    }
+
+    public static func normalizeTrackZIndices(in timeline: inout Timeline) {
+        // Tracks near index 0 sit visually higher (top of layer stack) for intuitive After Effects ordering
+        let count = timeline.tracks.count
+        for (idx, track) in timeline.tracks.enumerated() {
+            if track.type == .audio || track.type == .voiceover {
+                timeline.tracks[idx].zIndex = -(idx + 1) * 10
+            } else {
+                timeline.tracks[idx].zIndex = (count - idx) * 10
+            }
+        }
+    }
+
+    public static func toggleTrackLock(trackID: UUID, in timeline: inout Timeline) {
+        guard let idx = timeline.tracks.firstIndex(where: { $0.id == trackID }) else { return }
+        timeline.tracks[idx].isLocked.toggle()
+    }
+
+    public static func toggleTrackVisibility(trackID: UUID, in timeline: inout Timeline) {
+        guard let idx = timeline.tracks.firstIndex(where: { $0.id == trackID }) else { return }
+        timeline.tracks[idx].isHidden.toggle()
+    }
+
+    /// Duplicates a clip onto an overlay layer at the exact same timestamp for multi-layer compositing/masking.
+    @discardableResult
+    public static func duplicateClipAsOverlayLayer(clipID: UUID, in timeline: inout Timeline) -> TimelineClip? {
+        guard let original = clip(byID: clipID, in: timeline) else { return nil }
+        var copy = original
+        copy.id = UUID()
+        copy.name = "\(original.name) Layer"
+        let overlayTrack = addTrack(to: &timeline, type: .overlay)
+        addClip(copy, toTrack: overlayTrack.id, in: &timeline)
+        normalizeTrackZIndices(in: &timeline)
+        return copy
+    }
+
     private static func shiftSubsequentClips(in track: inout Track, afterIndex: Int, delta: Double) {
         let startIndex = max(0, afterIndex + 1)
         guard startIndex < track.clips.count else { return }

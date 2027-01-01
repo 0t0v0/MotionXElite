@@ -1,10 +1,12 @@
 import Foundation
 import SwiftUI
 import PhotosUI
+import Combine
 
 public enum StudioWorkspace: String, CaseIterable, Identifiable, Sendable {
     case home
     case editor
+    case kozaPro
     case motion
     case vfx
     case color
@@ -22,6 +24,7 @@ public enum StudioWorkspace: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .home: return "house.fill"
         case .editor: return "film.stack"
+        case .kozaPro: return "bolt.badge.film.fill"
         case .motion: return "point.topleft.down.to.point.bottomright.curvepath.fill"
         case .vfx: return "sparkles"
         case .color: return "paintpalette.fill"
@@ -42,8 +45,8 @@ public enum EditingExperienceMode: String, Codable, CaseIterable, Identifiable, 
     public var localizationKey: String { "mode.\(rawValue)" }
 }
 
-/// Central reactive studio coordinator connecting all 10 workspaces, all engines,
-/// Undo/Redo, Autosave, Media Import, Preview Playback, and Hardware Export.
+/// Central reactive studio coordinator connecting all 11 workspaces (including KOZA PRO STUDIO),
+/// all engines, Undo/Redo, Autosave, Media Import, Preview Playback, and Hardware Export.
 @MainActor
 public final class AppCoordinator: ObservableObject {
     @Published public var activeWorkspace: StudioWorkspace = .home
@@ -64,6 +67,11 @@ public final class AppCoordinator: ObservableObject {
     public let audioEngine = AudioStudioEngine()
     public let aiEngine = AIStudioEngine()
     public let exportEngine = ExportEngine()
+    public let beatSyncEngine = SmartBeatSyncEngine()
+    public let sceneDetectionEngine = SceneDetectionEngine()
+    public let faceTrackingEngine = SmartFaceTrackingEngine()
+
+    private var cancellables = Set<AnyCancellable>()
 
     public init() {
         let pm = ProjectManager()
@@ -84,8 +92,32 @@ public final class AppCoordinator: ObservableObject {
             qualityProvider: { [weak self] in self?.performanceMonitor.adaptiveQuality ?? .full }
         )
 
+        forwardChildUpdates()
         projectManager.startAutosave { [weak self] in self?.project }
         previewEngine.renderCurrentFrame()
+    }
+
+    private func forwardChildUpdates() {
+        let publishers: [AnyPublisher<Void, Never>] = [
+            projectManager.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+            undoManager.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+            mediaImporter.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+            previewEngine.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+            performanceMonitor.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+            trackingEngine.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+            audioEngine.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+            aiEngine.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+            exportEngine.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+            beatSyncEngine.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+            sceneDetectionEngine.objectWillChange.map { _ in () }.eraseToAnyPublisher(),
+            faceTrackingEngine.objectWillChange.map { _ in () }.eraseToAnyPublisher()
+        ]
+        for pub in publishers {
+            pub.sink { [weak self] _ in
+                self?.objectWillChange.send()
+            }
+            .store(in: &cancellables)
+        }
     }
 
     public var selectedClip: TimelineClip? {

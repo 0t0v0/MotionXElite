@@ -262,7 +262,7 @@ public final class TextAndArabicEngine: @unchecked Sendable {
         return output
     }
 
-    // MARK: - Render Subtitle Cue (Arabic / English Burn-In)
+    // MARK: - Render Subtitle Cue (Word-Level Active Highlight, Animations & Arabic/English Burn-In)
 
     public func renderSubtitle(
         cue: SubtitleCue,
@@ -270,29 +270,168 @@ public final class TextAndArabicEngine: @unchecked Sendable {
         canvasSize: CGSize,
         currentTime: Double
     ) -> CIImage? {
-        var textLayer = TextLayer(
-            text: cue.text,
-            fontName: style.fontName,
-            fontSize: style.fontSize,
-            direction: style.direction,
-            alignment: .center,
-            numeralStyle: style.numeralStyle,
-            fillColor: style.textColor,
-            outlineEnabled: style.outlineWidth > 0,
-            outlineColor: style.outlineColor,
-            outlineWidth: style.outlineWidth,
-            shadowEnabled: true,
-            backgroundPillEnabled: style.backgroundColor.a > 0.01,
-            backgroundPillColor: style.backgroundColor,
-            animationPreset: .none
-        )
-        textLayer.lineSpacing = 6
-        guard let rendered = renderTextLayer(textLayer, canvasSize: canvasSize, localTime: currentTime - cue.startTime) else {
-            return nil
+        let width = max(64, Int(canvasSize.width))
+        let height = max(64, Int(canvasSize.height))
+        let formatted = Self.formatNumerals(cue.text, style: style.numeralStyle)
+        guard !formatted.isEmpty else { return nil }
+
+        let localTime = max(0, currentTime - cue.startTime)
+        let animDur = 0.22
+        let animT = max(0.0, min(1.0, localTime / animDur))
+        let eased = KeyframeEvaluator.evaluateEasing(t: animT, easing: .easeOut, bezier: EasingType.easeOut.defaultControlPoints)
+
+        let font = resolveFont(name: style.fontName, size: CGFloat(style.fontSize))
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.baseWritingDirection = Self.resolvedWritingDirection(for: formatted, mode: style.direction)
+        paragraph.lineSpacing = 6
+        switch style.alignment {
+        case .leading: paragraph.alignment = paragraph.baseWritingDirection == .rightToLeft ? .right : .left
+        case .trailing: paragraph.alignment = paragraph.baseWritingDirection == .rightToLeft ? .left : .right
+        case .center: paragraph.alignment = .center
+        case .natural: paragraph.alignment = .natural
         }
-        // Position vertically according to subtitleStyle.verticalOffsetNormalized (0 = top, 1 = bottom)
-        let targetYOffset = (0.5 - style.verticalOffsetNormalized) * Double(canvasSize.height)
-        return rendered.transformed(by: CGAffineTransform(translationX: 0, y: CGFloat(targetYOffset)))
+
+        let baseColor = UIColor(red: style.textColor.r, green: style.textColor.g, blue: style.textColor.b, alpha: style.textColor.a)
+        let highlightUIColor = UIColor(red: style.highlightColor.r, green: style.highlightColor.g, blue: style.highlightColor.b, alpha: style.highlightColor.a)
+
+        var baseAttrs: [NSAttributedString.Key: Any] = [
+            .font: font,
+            .paragraphStyle: paragraph,
+            .foregroundColor: baseColor,
+            .kern: 0.0, // Preserve connected Arabic glyphs
+            .ligature: 2
+        ]
+        if style.outlineWidth > 0 {
+            baseAttrs[.strokeColor] = UIColor(red: style.outlineColor.r, green: style.outlineColor.g, blue: style.outlineColor.b, alpha: style.outlineColor.a)
+            baseAttrs[.strokeWidth] = NSNumber(value: -style.outlineWidth)
+        }
+
+        let mutableAttr = NSMutableAttributedString(string: formatted, attributes: baseAttrs)
+
+        // Highlight active spoken word (or progressive karaoke fill) without breaking Arabic shaping
+        if style.highlightActiveWord, let activeIdx = cue.activeWordIndex(at: currentTime) {
+            let wordRanges = Self.wordRangesInString(formatted)
+            if style.animationStyle == .karaoke {
+                for i in 0...min(activeIdx, max(0, wordRanges.count - 1)) where i < wordRanges.count {
+                    mutableAttr.addAttribute(.foregroundColor, value: highlightUIColor, range: wordRanges[i])
+                }
+            } else if activeIdx < wordRanges.count {
+                mutableAttr.addAttribute(.foregroundColor, value: highlightUIColor, range: wordRanges[activeIdx])
+            }
+        }
+
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+
+        ctx.setAllowsAntialiasing(true)
+        ctx.setShouldAntialias(true)
+
+        var alpha: CGFloat = 1.0
+        var scale: CGFloat = 1.0
+        var animOffsetY: CGFloat = 0.0
+
+        switch style.animationStyle {
+        case .none, .karaoke:
+            break
+        case .popIn:
+            scale = CGFloat(0.84 + 0.16 * eased)
+            alpha = CGFloat(min(1.0, animT * 2.5))
+        case .fadeUp:
+            alpha = CGFloat(eased)
+            animOffsetY = CGFloat((1.0 - eased) * -28.0)
+        case .slideUp:
+            alpha = CGFloat(eased)
+            animOffsetY = CGFloat((1.0 - eased) * -54.0)
+        case .kineticBounce:
+            let spring = KeyframeEvaluator.evaluateEasing(t: animT, easing: .spring, bezier: EasingType.spring.defaultControlPoints)
+            scale = CGFloat(0.72 + 0.28 * spring)
+            alpha = CGFloat(min(1.0, animT * 3.0))
+        }
+
+        let framesetter = CTFramesetterCreateWithAttributedString(mutableAttr as CFAttributedString)
+        let maxLayoutSize = CGSize(width: CGFloat(width) * 0.86, height: CGFloat(height) * 0.45)
+        let measured = CTFramesetterSuggestFrameSizeWithConstraints(framesetter, CFRangeMake(0, 0), nil, maxLayoutSize, nil)
+
+        let centerX = CGFloat(max(0.1, min(0.9, style.horizontalOffsetNormalized))) * CGFloat(width)
+        let centerY = (1.0 - CGFloat(max(0.08, min(0.94, style.verticalOffsetNormalized)))) * CGFloat(height) + animOffsetY
+
+        ctx.saveGState()
+        ctx.setAlpha(alpha)
+        ctx.translateBy(x: centerX, y: centerY)
+        ctx.scaleBy(x: scale, y: scale)
+        ctx.translateBy(x: -centerX, y: -centerY)
+
+        let drawRect = CGRect(
+            x: centerX - maxLayoutSize.width * 0.5,
+            y: centerY - measured.height * 0.5,
+            width: maxLayoutSize.width,
+            height: max(measured.height + 16, 40)
+        )
+
+        if style.backgroundColor.a > 0.01 {
+            let pillWidth = min(maxLayoutSize.width, measured.width + 44)
+            let pillRect = CGRect(
+                x: centerX - pillWidth * 0.5,
+                y: centerY - measured.height * 0.5 - 10,
+                width: pillWidth,
+                height: measured.height + 24
+            )
+            let pillPath = CGPath(roundedRect: pillRect, cornerWidth: 14, cornerHeight: 14, transform: nil)
+            ctx.setFillColor(CGColor(
+                red: style.backgroundColor.r,
+                green: style.backgroundColor.g,
+                blue: style.backgroundColor.b,
+                alpha: style.backgroundColor.a
+            ))
+            ctx.addPath(pillPath)
+            ctx.fillPath()
+        }
+
+        ctx.setShadow(
+            offset: CGSize(width: 0, height: -3),
+            blur: 8,
+            color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.72)
+        )
+
+        let path = CGPath(rect: drawRect, transform: nil)
+        let ctFrame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, 0), path, nil)
+        CTFrameDraw(ctFrame, ctx)
+        ctx.restoreGState()
+
+        guard let cgImage = ctx.makeImage() else { return nil }
+        return CIImage(cgImage: cgImage)
+    }
+
+    public static func wordRangesInString(_ text: String) -> [NSRange] {
+        var ranges: [NSRange] = []
+        let ns = text as NSString
+        let ws = CharacterSet.whitespacesAndNewlines
+        func isSpace(_ codeUnit: unichar) -> Bool {
+            guard let scalar = UnicodeScalar(codeUnit) else { return false }
+            return ws.contains(scalar)
+        }
+        var idx = 0
+        while idx < ns.length {
+            while idx < ns.length && isSpace(ns.character(at: idx)) {
+                idx += 1
+            }
+            let start = idx
+            while idx < ns.length && !isSpace(ns.character(at: idx)) {
+                idx += 1
+            }
+            if idx > start {
+                ranges.append(NSRange(location: start, length: idx - start))
+            }
+        }
+        return ranges
     }
 
     // MARK: - SRT Subtitle Parser & Exporter (Full UTF-8 Arabic Support)

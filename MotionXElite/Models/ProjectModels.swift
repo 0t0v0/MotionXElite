@@ -55,6 +55,8 @@ public struct StudioProject: Identifiable, Codable, Equatable, Sendable {
     public var trackedTargets: [TrackedTarget]
     public var masterAudioSettings: AudioClipSettings
     public var beatMarkers: [BeatMarker]
+    public var timelineMarkers: [TimelineMarker]
+    public var detectedBPM: Double?
     public var scene3DConfig: Scene3DConfiguration
     public var exportConfig: ExportConfiguration
     public var schemaVersion: Int
@@ -75,9 +77,11 @@ public struct StudioProject: Identifiable, Codable, Equatable, Sendable {
         trackedTargets: [TrackedTarget] = [],
         masterAudioSettings: AudioClipSettings = AudioClipSettings(),
         beatMarkers: [BeatMarker] = [],
+        timelineMarkers: [TimelineMarker] = [],
+        detectedBPM: Double? = nil,
         scene3DConfig: Scene3DConfiguration = Scene3DConfiguration(),
         exportConfig: ExportConfiguration = ExportConfiguration(),
-        schemaVersion: Int = 1
+        schemaVersion: Int = 2
     ) {
         self.id = id
         self.name = name
@@ -94,9 +98,35 @@ public struct StudioProject: Identifiable, Codable, Equatable, Sendable {
         self.trackedTargets = trackedTargets
         self.masterAudioSettings = masterAudioSettings
         self.beatMarkers = beatMarkers
+        self.timelineMarkers = timelineMarkers
+        self.detectedBPM = detectedBPM
         self.scene3DConfig = scene3DConfig
         self.exportConfig = exportConfig
         self.schemaVersion = schemaVersion
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        createdAt = try c.decode(Date.self, forKey: .createdAt)
+        modifiedAt = try c.decode(Date.self, forKey: .modifiedAt)
+        aspectRatio = try c.decode(AspectRatioPreset.self, forKey: .aspectRatio)
+        frameRate = try c.decode(Double.self, forKey: .frameRate)
+        colorSpace = try c.decode(ColorSpaceMode.self, forKey: .colorSpace)
+        timeline = try c.decode(Timeline.self, forKey: .timeline)
+        preCompositions = try c.decodeIfPresent([PreComposition].self, forKey: .preCompositions) ?? []
+        mediaLibrary = try c.decodeIfPresent([MediaAsset].self, forKey: .mediaLibrary) ?? []
+        subtitles = try c.decodeIfPresent([SubtitleCue].self, forKey: .subtitles) ?? []
+        subtitleStyle = try c.decodeIfPresent(SubtitleStyle.self, forKey: .subtitleStyle) ?? SubtitleStyle()
+        trackedTargets = try c.decodeIfPresent([TrackedTarget].self, forKey: .trackedTargets) ?? []
+        masterAudioSettings = try c.decodeIfPresent(AudioClipSettings.self, forKey: .masterAudioSettings) ?? AudioClipSettings()
+        beatMarkers = try c.decodeIfPresent([BeatMarker].self, forKey: .beatMarkers) ?? []
+        timelineMarkers = try c.decodeIfPresent([TimelineMarker].self, forKey: .timelineMarkers) ?? []
+        detectedBPM = try c.decodeIfPresent(Double.self, forKey: .detectedBPM)
+        scene3DConfig = try c.decodeIfPresent(Scene3DConfiguration.self, forKey: .scene3DConfig) ?? Scene3DConfiguration()
+        exportConfig = try c.decodeIfPresent(ExportConfiguration.self, forKey: .exportConfig) ?? ExportConfiguration()
+        schemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 2
     }
 
     public var duration: Double {
@@ -121,6 +151,7 @@ public enum MediaKind: String, Codable, Sendable {
     case audio
     case graphic
     case preComposition
+    case adjustment
 }
 
 public struct MediaAsset: Identifiable, Codable, Equatable, Sendable {

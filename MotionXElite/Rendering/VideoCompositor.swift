@@ -43,6 +43,32 @@ public final class VideoCompositorEngine: @unchecked Sendable {
             let activeClips = track.clips.filter { $0.contains(time: time) }
             for clip in activeClips {
                 let localTime = time - clip.timelineStart
+
+                // Adjustment Layer: grades & applies VFX/masks across all layers composited beneath it
+                if track.type == .adjustment || clip.kind == .adjustment {
+                    let evaluatedTransform = ParentingTransformSolver.resolveWorldTransform(
+                        for: clip,
+                        at: time,
+                        in: project
+                    )
+                    var adjusted = compositeImage
+                    if clip.colorGrade.isEnabled {
+                        adjusted = colorEngine.applyColorGrade(clip.colorGrade, to: adjusted, at: time)
+                    }
+                    for effect in clip.effects where effect.isEnabled {
+                        adjusted = vfxEngine.applyEffect(effect, to: adjusted, localTime: localTime, canvasSize: outputSize)
+                    }
+                    compositeImage = maskingEngine.composite(
+                        foreground: adjusted,
+                        over: compositeImage,
+                        clip: clip,
+                        opacity: evaluatedTransform.opacity,
+                        localTime: localTime,
+                        canvasRect: canvasRect
+                    )
+                    continue
+                }
+
                 guard var layerImage = sourceImage(
                     for: clip,
                     project: project,
