@@ -19,34 +19,34 @@ jobs:
       - name: Inspect Xcode Environment
         run: xcodebuild -version
 
-      - name: Build Unsigned Release iOS IPA (arm64)
+      - name: Build Ad-Hoc Release iOS IPA (arm64)
         run: |
           chmod +x scripts/build_ipa.sh
           ./scripts/build_ipa.sh unsigned
 
       - name: Verify IPA Bundle Contents
         run: |
-          test -f build/ipa/MotionXElite-Unsigned.ipa
-          ls -lh build/ipa/MotionXElite-Unsigned.ipa
-          unzip -l build/ipa/MotionXElite-Unsigned.ipa | grep -E "Payload/MotionXElite.app/(MotionXElite|Info.plist|default.metallib|ar.lproj/Localizable.strings)"
+          test -f build/ipa/MotionXElite-KozaPro-v2.0.ipa
+          ls -lh build/ipa/MotionXElite-KozaPro-v2.0.ipa
+          unzip -l build/ipa/MotionXElite-KozaPro-v2.0.ipa | grep -E "Payload/MotionXElite.app/(MotionXElite|Info.plist|default.metallib|_CodeSignature/CodeResources|ar.lproj/Localizable.strings)"
 
-      - name: Upload Unsigned IPA Artifact
+      - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MotionXElite-Unsigned-IPA
-          path: build/ipa/MotionXElite-Unsigned.ipa
+          name: MotionXElite-KozaPro-v2.0-IPA
+          path: build/ipa/MotionXElite-KozaPro-v2.0.ipa
 
-      - name: Publish Direct Download Release (v1.0.0)
+      - name: Publish Direct Download Release (v2.0.0)
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release upload v1.0.0 build/ipa/MotionXElite-Unsigned.ipa --clobber
+          if gh release view v2.0.0 >/dev/null 2>&1; then
+            gh release upload v2.0.0 build/ipa/MotionXElite-KozaPro-v2.0.ipa --clobber
           else
-            gh release create v1.0.0 build/ipa/MotionXElite-Unsigned.ipa \
-              --title "MOTION X ELITE v1.0.0 (iOS IPA)" \
-              --notes "Native iOS 17+ Video Editing, Motion Graphics, Metal VFX, 3D, Color Grading, Audio & AI Studio with complete Arabic (RTL) & English (LTR) support, native Photos Library (Camera Roll) & Files video import."
+            gh release create v2.0.0 build/ipa/MotionXElite-KozaPro-v2.0.ipa \
+              --title "MOTION X ELITE v2.0.0 — KOZA PRO STUDIO (iOS IPA)" \
+              --notes "KOZA PRO STUDIO upgrade inside MOTION X ELITE (v2.0.0): Smart Beat Sync (BPM + Downbeats + Auto Beat-Cuts), Word-Level Animated Arabic/English AI Captions, Smart Face Tracking, Scene/Black/Duplicate Detection, GPU Adjustment Layers, Landscape Pro Console, ad-hoc signed with clean entitlements for ESign, KSign, Feather, Scarlet, TrollStore, AltStore, and Sideloadly."
           fi
 
       - name: Run Unit & Integration Tests (iOS Simulator)

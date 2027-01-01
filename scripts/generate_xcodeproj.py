@@ -359,13 +359,13 @@ def main():
 \t\t\t\tASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 \t\t\t\tCODE_SIGN_ENTITLEMENTS = MotionXElite/MotionXElite.entitlements;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
-\t\t\t\tCURRENT_PROJECT_VERSION = 1;
+\t\t\t\tCURRENT_PROJECT_VERSION = 2;
 \t\t\t\tINFOPLIST_FILE = MotionXElite/Info.plist;
 \t\t\t\tLD_RUNPATH_SEARCH_PATHS = (
 \t\t\t\t\t"$(inherited)",
 \t\t\t\t\t"@executable_path/Frameworks",
 \t\t\t\t);
-\t\t\t\tMARKETING_VERSION = 1.0.0;
+\t\t\t\tMARKETING_VERSION = 2.0.0;
 \t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.motionxelite.studio;
 \t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
 \t\t\t\tSWIFT_OBJC_BRIDGING_HEADER = "MotionXElite/Rendering/MotionXElite-Bridging-Header.h";
@@ -380,13 +380,13 @@ def main():
 \t\t\t\tASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 \t\t\t\tCODE_SIGN_ENTITLEMENTS = MotionXElite/MotionXElite.entitlements;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
-\t\t\t\tCURRENT_PROJECT_VERSION = 1;
+\t\t\t\tCURRENT_PROJECT_VERSION = 2;
 \t\t\t\tINFOPLIST_FILE = MotionXElite/Info.plist;
 \t\t\t\tLD_RUNPATH_SEARCH_PATHS = (
 \t\t\t\t\t"$(inherited)",
 \t\t\t\t\t"@executable_path/Frameworks",
 \t\t\t\t);
-\t\t\t\tMARKETING_VERSION = 1.0.0;
+\t\t\t\tMARKETING_VERSION = 2.0.0;
 \t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.motionxelite.studio;
 \t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
 \t\t\t\tSWIFT_OBJC_BRIDGING_HEADER = "MotionXElite/Rendering/MotionXElite-Bridging-Header.h";

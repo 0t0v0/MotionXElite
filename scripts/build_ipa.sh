@@ -3,7 +3,7 @@ set -euo pipefail
 
 # MOTION X ELITE — macOS iOS Build & IPA Packaging Script
 # Usage:
-#   ./scripts/build_ipa.sh unsigned                  # Builds unsigned arm64 iOS IPA (no Apple cert needed)
+#   ./scripts/build_ipa.sh unsigned                  # Builds ad-hoc signed arm64 iOS IPA (compatible with ESign/KSign/Feather/TrollStore/AltStore/Sideloadly)
 #   ./scripts/build_ipa.sh signed TEAM_ID [METHOD]   # Builds signed IPA (development | ad-hoc | app-store)
 
 MODE="${1:-unsigned}"
@@ -20,12 +20,13 @@ SCHEME="MotionXElite"
 BUILD_DIR="build"
 ARCHIVE_PATH="${BUILD_DIR}/MotionXElite.xcarchive"
 EXPORT_DIR="${BUILD_DIR}/ipa"
+IPA_NAME="MotionXElite-KozaPro-v2.0.ipa"
 
 rm -rf "${BUILD_DIR}"
 mkdir -p "${EXPORT_DIR}"
 
 if [[ "${MODE}" == "unsigned" ]]; then
-  echo "==> Building unsigned Release arm64 iOS application bundle..."
+  echo "==> Building Release arm64 iOS application bundle..."
   xcodebuild \
     -project "${PROJECT}" \
     -scheme "${SCHEME}" \
@@ -46,9 +47,17 @@ if [[ "${MODE}" == "unsigned" ]]; then
 
   mkdir -p "${BUILD_DIR}/Payload"
   cp -R "${APP_PATH}" "${BUILD_DIR}/Payload/"
-  (cd "${BUILD_DIR}" && zip -r -q "ipa/MotionXElite-Unsigned.ipa" Payload)
-  ls -lh "${EXPORT_DIR}/MotionXElite-Unsigned.ipa"
-  echo "SUCCESS: Unsigned IPA verified at ${EXPORT_DIR}/MotionXElite-Unsigned.ipa"
+
+  # Apply clean ad-hoc Mach-O signature & _CodeSignature so on-device signers (ESign/KSign/Feather/TrollStore/Sideloadly) import smoothly
+  echo "==> Applying ad-hoc signature for universal iOS signer compatibility..."
+  codesign --force --deep --sign - "${BUILD_DIR}/Payload/MotionXElite.app"
+  codesign --verify --deep --strict --verbose=2 "${BUILD_DIR}/Payload/MotionXElite.app"
+
+  # Package with -X (no AppleDouble extra attributes) for maximum compatibility with iOS zip libraries
+  (cd "${BUILD_DIR}" && zip -r -X -q "ipa/${IPA_NAME}" Payload)
+  cp "${EXPORT_DIR}/${IPA_NAME}" "${EXPORT_DIR}/MotionXElite-Unsigned.ipa"
+  ls -lh "${EXPORT_DIR}/${IPA_NAME}"
+  echo "SUCCESS: Ad-hoc IPA verified at ${EXPORT_DIR}/${IPA_NAME}"
 else
   if [[ -z "${TEAM_ID}" ]]; then
     echo "ERROR: Provide your Apple Development Team ID: ./scripts/build_ipa.sh signed YOUR_TEAM_ID [ad-hoc|app-store|development]"
